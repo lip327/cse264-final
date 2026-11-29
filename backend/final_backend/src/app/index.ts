@@ -1,5 +1,6 @@
 
 import express from 'express'
+import cors from "cors";
 
 // import { PrismaClient } from '../generated/client';
 import {PrismaClient} from '@prisma/client'
@@ -14,6 +15,16 @@ const prisma = new PrismaClient({adapter})
 const app = express()
 
 app.use(express.json())
+
+const allowed = new Set(["http://localhost:3000"]);
+
+app.use(cors({
+  origin: (origin, cb) => cb(null, !origin || allowed.has(origin)),
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+  maxAge: 7200,
+}));
 
 app.post(`/signup`,async (req,res)=>{
     const {username, password, role} = req.body
