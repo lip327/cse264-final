@@ -2,10 +2,9 @@
 import express from 'express'
 import cors from "cors";
 
-// import { PrismaClient } from '../generated/client';
+
 import {PrismaClient} from '@prisma/client'
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-// import {NextResponse} from 'next/server'
 
 const adapter = new PrismaBetterSqlite3({
     url: "file:./db/project.db"
@@ -28,15 +27,43 @@ app.use(cors({
 
 app.post(`/signup`,async (req,res)=>{
     const {username, password, role} = req.body
+    // console.log('req.body = ',req.body)
+    try{
+        const result = await prisma.user.create({
+            data: {
+                username:username,
+                password:password,
+                role:role
+            },
+        })
+        // console.log('result = ',result)
+        res.status(201).json(result)
+    }catch(error){
+        // console.log('error = ',error)
+        res.status(500).json({error: "server problem signing up"})
+    }
+})
 
-    const result = await prisma.user.create({
-        data: {
-            username,
-            password,
-            role
-        },
-    })
-    res.status(201).json(result)
+app.put(`/login`,async(req,res)=>{
+    const {username, password} = req.body
+    try{
+        const userData = await prisma.user.findUnique({
+            where: { 
+                username: username,
+                password: password,
+            },
+        })
+
+        if(userData === null){
+            res.status(404).json({message: 'No account match'})
+        }
+        else{
+            res.status(200).json({userData})
+        }
+    }catch(error){
+        // console.log('error=',error.message)
+        res.status(500).json({error: 'server error'})
+    }
 })
 
 app.get('/items',async(req,res)=>{
@@ -46,29 +73,33 @@ app.get('/items',async(req,res)=>{
 
 app.post(`/add-item`,async(req,res)=>{
     const { title, returned, username } = req.body
-
-    const result = await prisma.item.create({
-        data: {
-            title,
-            returned,
-            username,
-        },
-    })
-    res.status(201).json(result)
+    try{
+        const result = await prisma.item.create({
+            data: {
+                title,
+                returned,
+                username,
+            },
+        })
+        res.status(201).json(result)
+    }catch(error){
+        res.status(500).json({error: 'Unable to login'})
+    }
 })
 
-app.put('/change-name/item/:id',async (req,res)=>{
+app.put('/item/:id',async (req,res)=>{
     const {id} = req.params
-    const {title} = req.body
+    const {title, returned} = req.body
 
     try{
         const updatedItem = await prisma.item.update({
             where: { item_id: Number(id) || undefined },
-            data: { title: title },
+            data: { title: title, returned: JSON.parse(returned) },
         })
         res.status(200).json(updatedItem)
     }catch(error){
-        res.status(404).json({ error: `Item with ID ${id} does not exist in the database` })
+        console.error(error)
+        res.status(404).json({ error: `Item with item_id ${id} does not exist in the database` })
     }
 })
 
