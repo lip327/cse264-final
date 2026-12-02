@@ -14,8 +14,10 @@ export default function Homepage(){
     const [lostItems, setLostItems] = useState([])
 
     const [loading, setLoading] = useState(false)
+
     const [open, setOpen] = useState(false)
     const [openEdit, setOpenEdit] = useState(false)
+    const [isCollapsed, setIsCollapsed] = useState(false);
 
     const [role,setRole] = useState(null)
     const [username, setUsername] = useState(null)
@@ -59,7 +61,7 @@ export default function Homepage(){
             const itemBody={
                 title: document.getElementById('title').value,
                 returned: false,
-                username:"test",
+                username:username,
             }
             const res = await fetch(`${API}/add-item`,{
                 method: "POST",
@@ -120,83 +122,138 @@ export default function Homepage(){
             console.log('data = ',data)
 
             setLoading(false)
+
+            editDomButton(itemId, itemBody)
             
         }catch(error){
             console.error(error.message)
             setLoading(false)
             alert("Problem editing item")
         }
-        // editDomButton(itemBody)
     }
 
-    function editDomButton(body){
+    function editDomButton(itemId, body){
+        console.log('body = ',body)
         const updatedItems=lostItems.map((item)=>{
-            if(item.item_id===body.item_id){ return{ ...item, title:body.title, retuned:body.returned } }
+            if(item.item_id===itemId){ return{ ...item, title:body.title, retuned:body.returned } }
             return item
         })
         setLostItems(updatedItems)
     }
 
+    const [postQuery,setPostQuery] = useState("")
+
+    const [data, setData] = useState([]);
+    const [sortType, setSortType] = useState('seeAll');
+
+    useEffect(() => {
+        const sortArray = type =>{
+            if(type==='sortByFound'){
+                const sorted = [...lostItems].filter((b) => b.returned!==false)
+                setData(sorted)
+            }
+            else if(type==='sortByLost'){
+                const sorted = [...lostItems].filter((b) => b.returned!==true)
+                setData(sorted)
+            }
+            else{
+                setData(lostItems)
+            }
+        }
+        sortArray(sortType)
+    }, [sortType, lostItems])
+
     return(
         <div style={{opacity:loading ? 0.5 : 1}}>
 
-            <h1>Lost and found items</h1>
+            <div className='top-bar'>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px'}}>
+                    <span style={{color:'#eac72f', justifyContent:'flex-start', fontSize: '25px', fontWeight: 'bold' }}>Lehigh Campus Lost and Found</span>
+                    <span style={{ fontSize: '25px', fontWeight: 'bold' }}>{username===null ? 'Guest' : username}</span>
+                    
+                    {(role!==null && username!==null) && (
+                        <button className = 'add-item-button' onClick={logout}>Sign out</button>
+                    )}
+                    {(role===null && username===null) && (
+                        <button className = 'add-item-button' onClick={login}>Login</button>
+                    )}
+                </div>
+            </div>
+
+            <h1 className = 'headers'>Lost and found items</h1>
 
             <div className = 'loader' style={{display:loading?'flex':'none'}}></div>
+
+            <div className="posts-filters" style={{ display:'flex', gap:'10px' }}>
+                <select aria-label="Sort posts" onChange={(e) => setSortType(e.target.value)} style={{ flex:1, padding:'8px 12px', borderRadius:'8px', border:'1px solid #e0e0e0', backgroundColor:'var(--post-card, #fff)', fontSize:'14px' }}>
+                    <option value="seeAll">See all posts</option>
+                    <option value="sortByFound">Sort Posts By Found</option>
+                    <option value="sortByLost">Sort Posts By Not Found</option>
+                </select>
+                 <input aria-label="Search posts by subject" type="search" placeholder="Search by item..." onChange={(e) => setPostQuery(e.target.value)} style={{ flex:2, padding:'8px 12px', borderRadius:'8px', border:'1px solid #e0e0e0', fontSize:'14px' }} />
+            </div>
+
             {(role!==null && username!==null) && (
-                <button onClick={()=>setOpen(!open)}>{open ? 'Click here to cancel' : 'Click here to add an item'}</button>
+                <button className = 'add-item-button' style={{display: open? 'none':'inline-flex'}}onClick={()=>setOpen(!open)}>Click here to add an item</button>
             )}
 
             <div style={{display:open ? 'flex':'none', flexDirection:'column'}}>
-                <h2>{open ? 'Click here to add an item' : 'Click here to cancel'}</h2>
+                <h2 className='headers'>Add item form</h2>
                 <div className="item-form">
                     <div className="item-form">
                         <label html="title">What did you lose</label>
                         <input type="text" name="title" id="title" required />
                     </div>
-
-                        <div className="item-form">
-                            <input type="submit" value="Submit" onClick={addItem} />
-                        </div>
+                    <div className="item-form">
+                        <input type="submit" className = 'add-item-button' value="Submit" onClick={()=>{addItem(); setOpen(!open)}} />
+                        <button className = 'add-item-button' onClick={()=>setOpen(!open)}>Cancel</button>
+                    </div>
                 </div>
             </div>
 
-            {lostItems?.map((item)=>(
-                <div key={item.item_id}>
-                    <label>{item.title}</label>
-                    <p>Posted by {item.username} at {item.created}</p>
-                    {(role==="admin" || username===item.username) && (
-                        <button onClick={()=>deleteItem(item.item_id)}>Delete</button>
-                    )}   
-                    {(role==="admin" || username===item.username) && (
-                        <button onClick={()=>setOpenEdit(!openEdit)}>{openEdit ? 'Click here to cancel' : 'Click here to edit an item'}</button>
-                    )}  
-                    <div style={{display:openEdit ? 'flex':'none', flexDirection:'column'}}>
-                        <h2>Edit item</h2>
-                        <div className="item-form">
-                            <div className="item-form">
-                                <label html="title">Name of item</label>
-                                <input type="text" name="edit-title" id={`edit-title-${item.item_id}`} defaultValue={item.title} required />
+            <div className='item-list'>
+                {data.filter((item)=>item.title?.toLowerCase().includes(postQuery))?.map((item)=>(
+                    <div className = 'item-block' key={item.item_id}>
+                        <div className='item-header'>
+
+                            <label style={{ fontWeight:'700', fontSize:'40px', color:'var(--post-text, #111)' }}>{item.title}</label>
+
+                            <div style={{justifyContent:'flex-end'}}>
+                                {(role==="admin" || username===item.username) && (
+                                    <button className='item-button' onClick={()=>deleteItem(item.item_id)}>Delete</button>
+                                )}   
+                                {(role==="admin" || username===item.username) && (
+                                    <button style={{display: openEdit ? 'none' : 'block'}} className='item-button' onClick={()=>{setOpenEdit(!openEdit);document.getElementById(`edit-item-${item.item_id}`).style.display='flex'}}>Click here to edit an item</button>
+                                )}  
                             </div>
+                        </div>
+                        <div className='item-body'>
+                            <p>{item.returned ? 'Item is found' : 'Item is lost'}</p>
+                            <p>Posted by {item.username}</p>
+                            <p>{item.created}</p>
+                        </div>
+                        <div id={`edit-item-${item.item_id}`} style={{display:'none', flexDirection:'column'}}>
+                            <h2 className = 'headers'>Edit item</h2>
                             <div className="item-form">
-                                <select className="item-form" name="return" id = {`return-select-${item.item_id}`}>
-                                    <option value={item.returned}>{({false:'Not found',true:'Found'})[item.returned]}</option>
-                                    <option value={!item.returned}>{({false:'Not found',true:'Found'})[!item.returned]}</option>
-                                </select>
-                            </div>
-                            <div className="item-form">
-                                <input type="submit" value="Submit" onClick={()=>editItem(item.item_id)} />
+                                <div className="item-form">
+                                    <label html="title">Name of item</label>
+                                    <input type="text" name="edit-title" id={`edit-title-${item.item_id}`} defaultValue={item.title} required />
+                                </div>
+                                <div className="item-form">
+                                    <select className="item-form" name="return" id = {`return-select-${item.item_id}`}>
+                                        <option value={item.returned}>{({false:'Not found',true:'Found'})[item.returned]}</option>
+                                        <option value={!item.returned}>{({false:'Not found',true:'Found'})[!item.returned]}</option>
+                                    </select>
+                                </div>
+                                <div className="item-form">
+                                    <button onClick={()=>{editItem(item.item_id);document.getElementById(`edit-item-${item.item_id}`).style.display='none'; setOpenEdit(!openEdit)}}>Submit changes</button>
+                                    <button onClick={()=>{document.getElementById(`edit-item-${item.item_id}`).style.display='none'; setOpenEdit(!openEdit)}}>Cancel</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            ))}
-            {(role!==null && username!==null) && (
-                <button onClick={logout}>Sign out</button>
-            )}
-            {(role===null && username===null) && (
-                <button onClick={login}>Login</button>
-            )}
+                ))}
+            </div>
         </div>
     )
 }

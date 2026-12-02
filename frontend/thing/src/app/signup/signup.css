@@ -1,0 +1,16 @@
+.auth-page{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:40% 60%;
+    background:#f7f4fb;
+    color:#21182f;
+    font-family:inherit
+}
+.right-side,.left-side{
+    display: flex;
+    height: 100vh;
+}
+
+.left-side {
+  background-color: #684a0a;
+}

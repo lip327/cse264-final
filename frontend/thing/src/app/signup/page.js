@@ -50,23 +50,36 @@ export default function Page() {
 
   return (
     <div style={{opacity:loading ? 0.5 : 1}}>
+
       <div className = 'loader' style={{display:loading?'flex':'none'}}></div>
 
-      <h1>Welcome to the signup page.</h1>
-      <div>
-        <button onClick={login}>Click here to go to login page</button>
-        <div>
-          <label htmlFor="username">Username:</label>
-          <input type="text" name="username" id="username" required />
+        <div className='left-side'>
+          <img width={500} height ={500} src="./idvgxAY6Px_1796181784659.svg" alt="" />
+
+          <div >
+            <h1>Lehigh Campus Lost and Found<br />Welcome to the sign up page.</h1>
+          </div>
         </div>
-        <div>
-          <label htmlFor="password">Password:</label>
-          <input type="password" name="password" id="password" required />
+
+        <div className='right-side'>
+
+          <div>
+            <div>
+              <label htmlFor="username">Username:</label>
+              <input type="text" name="username" id="username" required />
+            </div>
+            <div>
+              <label htmlFor="password">Password:</label>
+              <input type="password" name="password" id="password" required />
+            </div>
+            <div >
+              <button onClick={makeAccount}>Signup</button>
+            </div>
+          </div>
+
+          <button onClick={login}>Click here to go to login page</button>
+
         </div>
-        <div>
-          <button onClick={makeAccount}>Sign up</button>
-        </div>
-      </div>
     </div>
   );
 }
