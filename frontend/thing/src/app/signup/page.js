@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import {useState} from 'react'
 import 'local-storage'
 import '../spinner/spinner.css'
+import './signup.css'
 
 const API = "http://localhost:3001"
 
@@ -49,37 +50,38 @@ export default function Page() {
   }
 
   return (
-    <div style={{opacity:loading ? 0.5 : 1}}>
+    <div className = 'signup-page' style={{opacity:loading ? 0.5 : 1}}>
 
       <div className = 'loader' style={{display:loading?'flex':'none'}}></div>
 
-        <div className='left-side'>
+        <div className='signup'>
           <img width={500} height ={500} src="./idvgxAY6Px_1796181784659.svg" alt="" />
 
-          <div >
-            <h1>Lehigh Campus Lost and Found<br />Welcome to the sign up page.</h1>
+          <div className='signup-copy'>
+            <h1>Lehigh Campus Lost and Found</h1>
           </div>
         </div>
 
-        <div className='right-side'>
+        <section className='signup-main'>
 
-          <div>
+          <div className='signup-panel'>
+
+            <h2>Welcome to the sign up page.</h2>
+            
             <div>
               <label htmlFor="username">Username:</label>
               <input type="text" name="username" id="username" required />
-            </div>
-            <div>
+
               <label htmlFor="password">Password:</label>
               <input type="password" name="password" id="password" required />
+
+              <button className = 'signup-button' onClick={makeAccount}>Sign up</button>
             </div>
-            <div >
-              <button onClick={makeAccount}>Signup</button>
-            </div>
+
+            <button className = 'login-button' onClick={login}>Click here to go to login page</button>
+
           </div>
-
-          <button onClick={login}>Click here to go to login page</button>
-
-        </div>
+        </section>
     </div>
   );
 }

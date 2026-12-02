@@ -54,6 +54,8 @@ app.put(`/login`,async(req,res)=>{
             },
         })
 
+        console.log('userData = ',userData)
+
         if(userData === null){
             res.status(404).json({message: 'No account match'})
         }
