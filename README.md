@@ -25,9 +25,11 @@ Our project is a web app for a Campus Lost & Found, where students can post item
  ```bash
 cd cse264-final/backend/final_backend
 npm install
-node src/app/index.ts
+npx prisma generate
+npx prisma migrate dev
+node src/server.js
 ```
- * This will put you into the folder for the next js project that runs the frontend part of the web app. npm install will get all the required dependencies for running the pages. Once it finishes installing then do `node src/app/index.ts`. index.ts is the file with routes and the express which starts the server.
+ * This will put you into the folder for the next js project that runs the frontend part of the web app. npm install will get all the required dependencies for running the pages. `npx prisma generate` will get the necessary prisma files. `npx prisma migrate dev` will create a sqlite db file and apply the schema (you will need sqlite installed and in your path variable). Once all that is done then do `node src/server.js`. server.js is the file with the express app which starts the server.
 
 2. Starting the web app
 To boot up the frontend open another terminal and go to the folder where you cloned the repo and do:
@@ -93,6 +95,10 @@ Example response (201):
 
 {"item_id": 1, "name": "bike", "description": "a black bike", "returned": false, "username": "test", "created": "2026-12-02T05:05:15.053+00:00"}
 
+Example Response (409):
+
+{error: "Must be logged in"}
+
 SAMPLE: Edit item 
 PUT /item/:id
 
@@ -128,7 +134,7 @@ Returns all registered admins or users.
 
 Example response (200):
 
-{ {"user_id": 1, "password": "asfdjk384820fvd", "role": "admin", "username": "test"}, { "user_id": 2, "password": "asfjfk92284820fvd", "role": "user", "username": "test2" } }
+{ {"user_id": 1, "role": "admin", "username": "test"}, { "user_id": 2, "role": "user", "username": "test2" } }
 
 SAMPLE: Change role
 PUT /change-role/:id
@@ -137,11 +143,11 @@ For changing the role of an account on the admin page. Does it by user id
 
 Example response (200):
 
-{"user_id": 1, "password": "asfdjk384820fvd", "role": "admin", "username": "test"}
+{"user_id": 1, "role": "admin", "username": "test"}
 
 Example response (404):
 
-{error: "Item with item_id ${id} does not exist in the database"}
+{error: "Cannot change own users role"}
 
 ### Accounts
 
@@ -152,5 +158,5 @@ For adding an account on the signup page
 
 Example response (201):
 
-{"user_id": 1, "password": "asfdjk384820fVvd", "role": "admin", "username": "test"}
+{"user_id": 1, "role": "admin", "username": "test"}
 

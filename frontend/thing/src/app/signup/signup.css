@@ -18,6 +18,15 @@
     justify-content:flex-start;
     overflow:hidden
 }
+.signup-message{
+    padding:13px 16px;
+    border-radius:10px;
+    background:#ede4f2;
+    color:#4b2c6a;
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:16px;
+}
 .signup-copy{
     margin:auto 0;
     max-width:390px;

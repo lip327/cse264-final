@@ -1,32 +1,29 @@
 {
   "name": "final_backend",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "biome check",
-    "format": "biome format --write",
-    "postinstall": "prisma skills sync || exit 0"
+    "dev": "node --env-file=.env --watch src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
+  },
+  "prisma": {
+    "seed": "node --env-file=.env prisma/seed.js"
   },
   "dependencies": {
-    "@prisma/adapter-better-sqlite3": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "cors": "^2.8.6",
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "install": "^0.13.0",
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "session-storage": "^1.0.1"
+    "express": "^5.1.0",
+    "iron-session": "^8.0.4"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.2",
-    "@types/node": "^26.6.10",
-    "babel-plugin-react-compiler": "1.0.0",
-    "prisma": "^7.10.1",
-    "typescript": "7.0.2"
+    "@types/next": "^8.0.7",
+    "@types/node": "^26.6.11",
+    "prisma": "^6.19.0"
   }
 }

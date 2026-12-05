@@ -1,24 +1,37 @@
-generator client{
-    provider = "prisma-client-js"
-    // output = "../../src/generated"
+// Database tables for Campus Lost & Found.
+// After changing this file, run: npx prisma migrate dev
+
+generator client {
+  provider = "prisma-client-js"
 }
 
+// SQLite database stored in a single file (path set in .env)
 datasource db {
-    provider="sqlite"
+  provider = "sqlite"
+  url = env("DATABASE_URL")
 }
 
-model User{
-    user_id Int @id @default(autoincrement())
-    username String @unique
-    password String
-    role String
+// A person who can log in
+model User {
+  user_id Int @id @default(autoincrement())
+  username String @unique // no two users can share a username
+  passwordHash String // bcrypt hash, never the real password
+  role String @default("user") // "user" or "admin"
+  created DateTime @default(now())
+  items Item[] // items this user posted
 }
 
-model Item{
-    item_id Int @id @default(autoincrement())
-    title String
-    returned Boolean
-    username String
-    created DateTime @default(now())
+// A lost or found post
+model Item {
+  item_id Int @id @default(autoincrement())
+  title String
+  description String @default("")
+  location  String @default("")
+  returned Boolean @default(false) // false = still lost, true = returned to owner
+  created DateTime @default(now())
+
+  // Who posted it. Deleting a user also deletes their items.
+  userId Int
+  user User @relation(fields: [userId], references: [user_id], onDelete: Cascade)
 }
 

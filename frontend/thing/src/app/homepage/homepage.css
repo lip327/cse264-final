@@ -10,14 +10,18 @@
     background-color: #371d1d;
     color: #ffffff;
     display: flex; 
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-items: center; 
     padding: 0 40px;
+    gap: 12px;
 }
 .item-list{
     display:flex; 
     flex-direction:column; 
     gap:16px;
+}
+.item-form{
+    margin: 10px;
 }
 .item-block{
     display:block; 
@@ -42,8 +46,10 @@
     gap:12px; 
     margin-bottom:14px;
 }
-.item-body{
-    font-size:18px;
+.item-body p{
+    font-size:23px;
+    margin: 10px;
+
 }
 .item-button{
     float:right;

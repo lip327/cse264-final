@@ -3,6 +3,7 @@
 import {useEffect, useState} from 'react'
 import { useRouter } from 'next/navigation'
 import './admin.css'
+import '../spinner/spinner.css'
 
 const API = "http://localhost:3001"
 
@@ -10,31 +11,58 @@ export default function Admin(){
 
     const router = useRouter()
 
+    const [loading, setLoading] = useState(false)
+
     const [users, setUsers] = useState([])
 
+    const [userId, setUserId] = useState(null)
     const [role,setRole] = useState(null)
     const [username, setUsername] = useState(null)
 
     useEffect(() => {
-        try {
-            setRole(localStorage.getItem("role"))
-            setUsername(localStorage.getItem("username"))
-        } catch (error) {
-            console.error("Local storage error:", error);
-        }
-    }, [role, username]);
+        async function getUserAtts(){
+            try {
+                const res = await fetch(`${API}/me`,{
+                    method: "GET",
+                    credentials: "include"
+                })
+                const data = await res.json()
 
-    function logout(){
-        localStorage.clear()
-        router.push('/')
+                if(data.error===undefined){
+                    setUserId(data.user_id)
+                    setRole(data.role)
+                    setUsername(data.username)
+                }
+
+            } catch (error) {
+                console.error("Session storage error:", error);
+            }
+        }
+        getUserAtts()
+    }, [role, username, userId]);
+
+    async function logout(){
+        try{
+            const res = await fetch(`${API}/logout`,{
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include"
+            })
+            const data = await res.json()
+            router.push('/')
+        }catch(error){
+            return
+        }
     }
 
     useEffect(()=>{
         async function getUsers(){
             try{
-                const res = await fetch(`${API}/users`)
+                const res = await fetch(`${API}/users`,{
+                    method: "GET",
+                    credentials: "include"
+                })
                 const data = await res.json()
-                console.log('data = ',data)
                 setUsers(data)
             }catch(error){
                 alert("Failed to retrieve users")
@@ -48,34 +76,29 @@ export default function Admin(){
         router.push('/')
     }
 
+    function profile(){
+        router.push('/profile')
+    }
+
     function homepage(){
         router.push('/homepage')
     }
 
-    function logout(){
-        localStorage.clear()
-        router.push('/')
-    }
-
-    async function changeUserRole(userId,role){
+    async function logout(){
         try{
-            const body={
-                role: role
-            }
-            const res = await fetch(`${API}/change-role/${userId}`,{
-                method: "PUT",
-                headers:{"Content-Type":"application/json"},
-                body: JSON.stringify(body)
+            const res = await fetch(`${API}/logout`,{
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include"
             })
             const data = await res.json()
+            router.push('/')
         }catch(error){
-            alert("Changing roles failed. try again later")
+            return
         }
-        return
     }
 
-    function updateDom(targetId, newRole){
-        const userId = targetId.slice(12)
+    function updateDom(userId, newRole){
 
         const newUsers = users.map((user)=>{
             if(user.user_id===JSON.parse(userId)){
@@ -84,25 +107,51 @@ export default function Admin(){
             return user
         })
         setUsers(newUsers)
-        changeUserRole(userId, newRole)
     }
 
+
+    async function changeUserRole(targetId,newRole){
+
+        const userId = targetId.slice(12)
+
+        try{
+            const body={
+                role: newRole
+            }
+            const res = await fetch(`${API}/change-role/${userId}`,{
+                method: "PUT",
+                headers:{"Content-Type":"application/json"},
+                credentials :"include",
+                body: JSON.stringify(body)
+            })
+
+            const data = await res.json()
+
+            console.log('change role data = ',data)
+
+            updateDom(userId, newRole)
+
+        }catch(error){
+            console.log(error)
+            alert("Changing roles failed. try again later")
+        }finally{
+            setLoading(false)
+        }
+        return
+    }
     function handleRoleChange(e,userRole){
 
         const selectedRole = document.getElementById(e.target.id)
 
-        console.log('value = ',selectedRole.value)
-
         if(selectedRole.value.length===0){
-            console.log('value didnt change (len = 0)')
             return
         }
         else if(selectedRole.value===userRole){
-            console.log('value didnt change ')
             return
         }
         else{
-            updateDom(e.target.id,selectedRole.value)
+            setLoading(true)
+            changeUserRole(e.target.id, userRole)
         }
     }
 
@@ -131,21 +180,24 @@ export default function Admin(){
 
 
     return(
-        <div>
+        <div style={{opacity: loading ? 0.5 : 1.0}}>
+            <div className = 'loader' style={{display:loading?'flex':'none'}}></div>
 
             <div className='top-bar'>
                 <div style={{ display: 'flex', alignusers: 'center', gap: '12px'}}>
                     <span style={{color:'#eac72f', justifyContent:'flex-start', fontSize: '25px', fontWeight: 'bold' }}>Lehigh Campus Lost and Found</span>
-                    <span style={{ fontSize: '25px', fontWeight: 'bold' }}>{username}</span>
                     
-                    <button className='add-user-button' onClick={homepage}>Homepage</button>
+                    {(role!==null && username!==null) && (
+                        <button className='admin-button' onClick={profile}>{username}</button>
+                    )}
+                    
+                    <button className='admin-button' onClick={homepage}>Homepage</button>
 
-                    {(role==="admin" && username!==null) ? (
-                        <button className = 'add-user-button' onClick={logout}>Sign out</button>
-                    ):
-                        <button className = 'add-user-button' onClick={login}>Login</button>
-                    }
-
+                    {(role!==null && username!==null) ? (
+                        <button className = 'admin-button' onClick={logout}>Sign out</button>
+                    ) : ( 
+                        <button className = 'admin-button' onClick={login}>Login</button>
+                    )} 
                 </div>
             </div>
 
@@ -166,20 +218,24 @@ export default function Admin(){
 
                     <div className='user-list'>
                         {data.filter((user)=>user.username?.toLowerCase().includes(userQuery))?.map((user)=>(
+                            
                             <div className = 'user-block' key={user.user_id}>
-                                <div className='user-header'>
-                                    <label style={{ fontWeight:'700', fontSize:'40px', color:'var(--post-text, #111)' }}>{user.title}</label>
-                                </div>
 
                                 <section className='user-card'>
-                                    <div className='user-row user-between'>
-                                        <h2>{user.username}</h2>
-                                        <select className="user-tag" name="roles" id = {`role-select-${user.user_id}`} onChange={(e)=>handleRoleChange(e,user.role)}>
-                                            <option value="">{({admin:'Admin',user:'User'})[user.role] || 'Needs review'}</option>
-                                            <option value="user">User</option>
-                                            <option value="admin">Admin</option>
-                                        </select>
-                                    </div>
+                                    {(userId !== user.user_id) ? (
+                                        <div className='user-row user-between'>
+                                            <h2>{user.username}</h2>
+                                            <select className="user-tag" name="roles" id = {`role-select-${user.user_id}`} onChange={(e)=>handleRoleChange(e,user.role)}>
+                                                <option value="">{({admin:'Admin',user:'User'})[user.role] || 'Needs review'}</option>
+                                                <option value="user">User</option>
+                                                <option value="admin">Admin</option>
+                                            </select>
+                                        </div>
+                                    ) : (
+                                        <div className='user-row user-between'>
+                                            <h2>*{username}</h2>
+                                        </div>
+                                    ) }
                                 </section>
 
                             </div>

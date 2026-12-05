@@ -5,6 +5,7 @@ import {useState} from 'react'
 import 'local-storage'
 import '../spinner/spinner.css'
 import './signup.css'
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const API = "http://localhost:3001"
 
@@ -14,38 +15,67 @@ export default function Page() {
 
   const [loading, setLoading] = useState(false)
 
+  const [visible,setVisible] = useState(false)
+
+  const [missingField, setMissingField] = useState(false)
+  const [usernameTaken, setUsernameTaken] = useState(false)
+  const [problem,setProblem] = useState(false)
+
+  function revealPassword(){
+    if(visible!==true){
+      document.getElementById("toggleIcon").classList.remove('fa-eye');
+      document.getElementById("toggleIcon").classList.add('fa-eye-slash');
+    }
+    else{
+      document.getElementById("toggleIcon").classList.remove('fa-eye-slash');
+      document.getElementById("toggleIcon").classList.add('fa-eye');
+    }
+    setVisible(!visible)
+  }
+
   function login(){
     router.push('/')
   }
 
   async function makeAccount(){
     setLoading(true)
+
+    setMissingField(false)
+    setUsernameTaken(false)
+    setProblem(false)
+
     try{
       const body={
         username: document.getElementById('username').value,
         password: document.getElementById('password').value,
-        role: "user"
       }
       const res = await fetch(`${API}/signup`,{
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body)
       })
 
       const data = await res.json()
       console.log('data = ',data)
 
-      setLoading(false)
-
-      localStorage.setItem("role", data.role)
-      localStorage.setItem("username",data.username)
-      
-      router.push('/homepage')
+      if(data.error==="Username is already taken"){
+        setUsernameTaken(true)
+        return
+      }
+      else if(data.error==="Username and password are required"){
+        setMissingField(true)
+        return
+      }
+      else{
+        router.push('/homepage')
+      }
 
     }catch(error){
       console.error(error.message)
+      setProblem(true)
+    }finally{
       setLoading(false)
-      alert("Problem signing up. Try again later")
     }
   }
 
@@ -67,13 +97,30 @@ export default function Page() {
           <div className='signup-panel'>
 
             <h2>Welcome to the sign up page.</h2>
+
+            <div style={{display: missingField ? 'flex' : 'none'}}>
+              <label className='signup-message'>Missing username / password</label>
+            </div>
+
+            <div style={{display: usernameTaken ? 'flex' : 'none'}}>
+              <label className='signup-message'>Username already taken</label>
+            </div>
+
+            <div style={{display: problem ? 'flex' : 'none'}}>
+              <label className='signup-message'>Problem signing up. Try again later</label>
+            </div>
             
             <div>
               <label htmlFor="username">Username:</label>
               <input type="text" name="username" id="username" required />
 
-              <label htmlFor="password">Password:</label>
-              <input type="password" name="password" id="password" required />
+              <div style={{postion:'relative'}}>
+                <label htmlFor="password">Password:</label>
+                <input type={visible? "text" : "password"} name="password" id="password" required />
+                <button onClick={revealPassword} style={{position: "absolute", right: "275px", top: "435px", background: "none", border: "none", cursor: "pointer"}}>
+                    <i id="toggleIcon" className="fa fa-eye"></i>
+                </button>
+              </div>
 
               <button className = 'signup-button' onClick={makeAccount}>Sign up</button>
             </div>

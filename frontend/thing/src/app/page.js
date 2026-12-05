@@ -4,6 +4,7 @@ import {useState} from 'react'
 import { useRouter } from 'next/navigation'
 import 'local-storage'
 import './login.css'
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const API = "http://localhost:3001"
 
@@ -14,7 +15,21 @@ export default function Page() {
   const[wrongPassword, setWrongPassword] = useState(false)
   const[problem,setProblem] = useState(false)
 
+  const [visible,setVisible] = useState(false)
+
   const router = useRouter()
+
+  function revealPassword(){
+    if(visible!==true){
+      document.getElementById("toggleIcon").classList.remove('fa-eye');
+      document.getElementById("toggleIcon").classList.add('fa-eye-slash');
+    }
+    else{
+      document.getElementById("toggleIcon").classList.remove('fa-eye-slash');
+      document.getElementById("toggleIcon").classList.add('fa-eye');
+    }
+    setVisible(!visible)
+  }
 
   function signup(){
     router.push('/signup')
@@ -22,6 +37,9 @@ export default function Page() {
 
   async function loginAccount(){
     setLoading(true)
+    
+    setProblem(false)
+    setWrongPassword(false)
     try{
       const body={
         username: document.getElementById('username').value,
@@ -30,33 +48,30 @@ export default function Page() {
       const res = await fetch(`${API}/login`,{
         method: "PUT",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body)
       })
 
       const data = await res.json()
-      console.log('data = ',data)
+
+      console.log('login data = ',data)
 
       if(data.message==="No account found"){
+        console.log('no account found')
+        setLoading(false)
         setWrongPassword(true)
         return
       }
       else{
-
-        localStorage.setItem("role", data.userData.role)
-        localStorage.setItem("username",data.userData.username)
-
-        setLoading(false)
-
         router.push('/homepage')
-      
       }
 
     }catch(error){
       console.error(error.message)
-
-      setLoading(false)
       setProblem(true)
       return
+    }finally{
+      setLoading(false)
     }
   }
 
@@ -90,8 +105,13 @@ export default function Page() {
               <label htmlFor="username">Username:</label>
               <input type="text" name="username" id="username" required />
 
-              <label htmlFor="password">Password:</label>
-              <input type="password" name="password" id="password" required />
+              <div style={{postion:'relative'}}>
+                <label htmlFor="password">Password:</label>
+                <input type={visible? "text" : "password"} name="password" id="password" required />
+                <button onClick={revealPassword} style={{position: "absolute", right: "275px", top: "420px", background: "none", border: "none", cursor: "pointer"}}>
+                    <i id="toggleIcon" className="fa fa-eye"></i>
+                </button>
+              </div>
 
               <button className = 'login-button' onClick={loginAccount}>Login</button>
             </div>
