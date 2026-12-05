@@ -1,0 +1,105 @@
+.headers{
+    padding:10px;
+    margin: 10px;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+.permission-message{
+    font-size:30px;
+    color:rgb(119, 14, 14);
+    left:35%;
+    top:40%;
+    position: fixed;
+}
+.top-bar{
+    height: 70px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #371d1d;
+    background-color: #371d1d;
+    color: #ffffff;
+    display: flex; 
+    justify-content: flex-end;
+    align-items: center; 
+    padding: 0 40px;
+}
+.user-list{
+    display:flex; 
+    flex-direction:column; 
+    gap:16px;
+}
+.user-block{
+    display:block; 
+    width:100%; 
+    max-height:520px; 
+    object-fit:contain; 
+    background:var(--post-inset,#f7f5fb); 
+    border:1px solid var(--post-border,#d8d3e8);
+    background-color: #ffffff; 
+    border-radius: 12px; 
+    padding: 16px; 
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); 
+    
+    display: flex;
+    flex-direction: column; 
+    gap: 12px; 
+}
+
+.user-card { 
+    background: white; 
+    border: 1px solid #d8d3e8; 
+    padding: 20px; 
+    border-radius: 12px; 
+    margin-bottom: 16px; 
+}
+.user-row { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    flex-wrap: wrap; 
+}
+.user-between { 
+    justify-content: space-between; 
+}
+.user-tag { 
+    display: inline-block; 
+    background: #eee5f3; 
+    color: #4a2b6b; 
+    border-radius: 16px; 
+    padding: 4px 10px; 
+    font-size: 12px; 
+}
+
+.user-header{
+    display:flex; 
+    align-items:center; 
+    gap:12px; 
+    margin-bottom:14px;
+}
+.user-body{
+    font-size:18px;
+}
+.user-button{
+    float:right;
+    margin-left:auto;
+    background:none; 
+    border:1px solid #e0e0e0; 
+    border-radius:8px;
+    font-size:20px;
+    cursor:pointer; 
+    color:var(--post-text, #555);
+    padding: 15px;
+    margin:10px;
+}
+.add-user-button{
+    padding: 8px 18px; 
+  border-radius: 999px; 
+  border: none;
+  font-size: 25px;
+  font-weight: 600; 
+  cursor: pointer;
+  
+  transition: all 0.2s;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
