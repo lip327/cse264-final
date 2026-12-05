@@ -27,7 +27,7 @@ app.use(cors({
 
 app.post(`/signup`,async (req,res)=>{
     const {username, password, role} = req.body
-    // console.log('req.body = ',req.body)
+
     try{
         const result = await prisma.user.create({
             data: {
@@ -73,6 +73,11 @@ app.get('/items',async(req,res)=>{
     res.status(200).json(items)
 })
 
+app.get('/users',async(req,res)=>{
+    const users = await prisma.user.findMany()
+    res.status(200).json(users)
+})
+
 app.post(`/add-item`,async(req,res)=>{
     const { title, returned, username } = req.body
     try{
@@ -105,6 +110,18 @@ app.put('/item/:id',async (req,res)=>{
     }
 })
 
+app.get('/items/:username',async(req,res)=>{
+    const {username} = req.params
+
+    console.log('profile username = ',username)
+
+    const items = await prisma.item.findMany({
+        where: {username: username}
+    })
+
+    res.status(200).json(items)
+})
+
 app.put(`/return-status/item/:id`, async (req, res) => {
   const { id } = req.params
 
@@ -120,6 +137,21 @@ app.put(`/return-status/item/:id`, async (req, res) => {
     res.status(200).json(updatedItem)
   } catch (error) {
     res.status(404).json({ error: `Item with ID ${id} does not exist in the database` })
+  }
+})
+
+app.put(`/change-role/:id`, async (req, res) => {
+  const { id } = req.params
+  const {role} = req.body
+
+  try {
+    const updatedUser= await prisma.user.update({
+        where: { user_id: Number(id) || undefined },
+        data: { role: role},
+    })
+    res.status(200).json(updatedUser)
+  } catch (error) {
+    res.status(404).json({ error: `User with ID ${id} does not exist in the database` })
   }
 })
 
