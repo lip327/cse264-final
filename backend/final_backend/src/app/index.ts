@@ -36,7 +36,6 @@ app.post(`/signup`,async (req,res)=>{
                 role:role
             },
         })
-        // console.log('result = ',result)
         res.status(201).json(result)
     }catch(error){
         // console.log('error = ',error)
@@ -54,8 +53,6 @@ app.put(`/login`,async(req,res)=>{
             },
         })
 
-        console.log('userData = ',userData)
-
         if(userData === null){
             res.status(404).json({message: 'No account match'})
         }
@@ -63,7 +60,6 @@ app.put(`/login`,async(req,res)=>{
             res.status(200).json({userData})
         }
     }catch(error){
-        // console.log('error=',error.message)
         res.status(500).json({error: 'server error'})
     }
 })
@@ -112,8 +108,6 @@ app.put('/item/:id',async (req,res)=>{
 
 app.get('/items/:username',async(req,res)=>{
     const {username} = req.params
-
-    console.log('profile username = ',username)
 
     const items = await prisma.item.findMany({
         where: {username: username}
